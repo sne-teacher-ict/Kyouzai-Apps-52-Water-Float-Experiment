@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b78c8">
+  <title>水に うく？ しずむ？ 実験（50種類）</title>
+  <style>
+:root {
+  --blue: #0b78c8;
+  --deep-blue: #07538b;
+  --pale-blue: #eaf7ff;
+  --water: #46b8e9;
+  --water-deep: #168fd0;
+  --green: #188a55;
+  --green-pale: #e8f8ef;
+  --orange: #e36f16;
+  --orange-pale: #fff1e5;
+  --red: #c73939;
+  --ink: #17324d;
+  --muted: #5e7488;
+  --line: #cfe0ec;
+  --card: #ffffff;
+  --shadow: 0 10px 28px rgba(23, 50, 77, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(80, 190, 240, .18), transparent 30rem),
+    #f5fbff;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  line-height: 1.6;
+}
+
+button { font: inherit; }
+
+button:focus-visible,
+.item-card:focus-visible {
+  outline: 4px solid #ffd33d;
+  outline-offset: 3px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem);
+  color: white;
+  background: linear-gradient(135deg, var(--deep-blue), var(--blue));
+  box-shadow: 0 4px 20px rgba(7, 83, 139, .22);
+}
+
+.eyebrow, .step-label {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.eyebrow { opacity: .85; }
+
+h1 {
+  margin: .1rem 0;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.2;
+}
+
+h1 span:first-child { color: #fff4a8; }
+h1 span:last-child { color: #c8f1ff; }
+
+.subtitle { margin: .25rem 0 0; }
+
+.header-actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.soft-button, .mini-button {
+  border: 0;
+  border-radius: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.soft-button {
+  padding: .75rem 1rem;
+  background: rgba(255,255,255,.94);
+  color: var(--deep-blue);
+}
+
+.soft-button.danger { color: var(--red); }
+
+main {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 1.2rem auto 2rem;
+}
+
+.card, .status-panel, .completion-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.status-panel {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 1.2rem;
+  padding: .85rem 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.status-item {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  white-space: nowrap;
+}
+
+.status-item span { color: var(--muted); font-weight: 700; }
+.status-item strong { font-size: 1.2rem; }
+
+.progress-track {
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e5eff6;
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #43c071, #13a3d7);
+  transition: width .35s ease;
+}
+
+.experiment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, .85fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.left-column {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.card { padding: 1.15rem; }
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.step-label {
+  color: var(--blue);
+  font-size: .9rem;
+}
+
+h2 {
+  margin: .1rem 0 .8rem;
+  font-size: 1.35rem;
+}
+
+.mini-button {
+  padding: .5rem .75rem;
+  color: var(--deep-blue);
+  background: var(--pale-blue);
+}
+
+.item-shelf {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(90px, 1fr));
+  gap: .7rem;
+}
+
+.item-card {
+  min-height: 110px;
+  padding: .6rem .4rem;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  background: #f7fbfe;
+  cursor: grab;
+  user-select: none;
+  text-align: center;
+  transition: transform .15s ease, border-color .15s ease, opacity .2s ease;
+}
+
+.item-card:hover { transform: translateY(-2px); }
+.item-card.selected { border-color: var(--blue); background: var(--pale-blue); }
+.item-card.tested { opacity: .58; }
+.item-card.tested::after {
+  content: "実験ずみ";
+  display: block;
+  color: var(--green);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.item-symbol {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto .3rem;
+  border-radius: 50%;
+  font-size: 2rem;
+  background: white;
+  box-shadow: inset 0 0 0 2px #dbeaf3;
+}
+
+.item-name { font-weight: 800; font-size: .92rem; }
+
+.prediction-card { min-height: 260px; }
+
+.hint {
+  margin: -.35rem 0 .8rem;
+  color: var(--muted);
+}
+
+.prediction-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+}
+
+.prediction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 76px;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.prediction.float { background: var(--green-pale); color: var(--green); }
+.prediction.sink { background: var(--orange-pale); color: var(--orange); }
+.prediction.active { border-color: currentColor; box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+.prediction:disabled { cursor: not-allowed; opacity: .45; }
+
+.big-icon { font-size: 1.6rem; }
+
+.prediction-message {
+  margin-top: .8rem;
+  padding: .7rem .8rem;
+  border-radius: .8rem;
+  background: #f4f8fb;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.tank-card {
+  position: sticky;
+  top: .6rem;
+}
+
+.tank-help {
+  color: var(--muted);
+  font-size: .92rem;
+  margin: -.4rem 0 .8rem;
+}
+
+.tank-zone {
+  position: relative;
+  height: 410px;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  border: 8px solid #88a8bc;
+  border-top: 0;
+  border-radius: 0 0 1.6rem 1.6rem;
+  background: linear-gradient(#eefaff 0 42%, transparent 42%);
+}
+
+.tank-rim {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: -4px;
+  right: -4px;
+  height: 14px;
+  border-radius: 999px;
+  background: #66879d;
+}
+
+.air-area {
+  position: absolute;
+  inset: 0 0 58% 0;
+}
+
+.water-area {
+  position: absolute;
+  inset: 42% 0 0 0;
+  background: linear-gradient(180deg, rgba(89,197,239,.75), rgba(21,142,205,.9));
+}
+
+.water-surface {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 15px;
+  background: repeating-radial-gradient(ellipse at center, rgba(255,255,255,.85) 0 12px, transparent 13px 28px);
+  opacity: .8;
+}
+
+.tank-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background: rgba(0, 75, 126, .28);
+}
+
+.drop-instruction {
+  position: absolute;
+  z-index: 3;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #6b8ba0;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.tank-zone.drag-over {
+  box-shadow: inset 0 0 0 7px #ffd33d;
+}
+
+.experiment-object {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 5px 14px rgba(0,0,0,.2);
+  font-size: 2.8rem;
+  opacity: 0;
+}
+
+.experiment-object.ready { opacity: 1; }
+.experiment-object.float-result {
+  animation: floatDrop 1.6s ease forwards, bob 1.8s ease-in-out 1.6s infinite;
+}
+.experiment-object.sink-result {
+  animation: sinkDrop 1.7s ease forwards;
+}
+
+@keyframes floatDrop {
+  0% { top: 20px; transform: translateX(-50%) rotate(0); }
+  65% { top: 172px; transform: translateX(-50%) rotate(12deg); }
+  80% { top: 154px; transform: translateX(-50%) rotate(-7deg); }
+  100% { top: 164px; transform: translateX(-50%) rotate(0); }
+}
+
+@keyframes bob {
+  0%,100% { transform: translateX(-50%) translateY(0) rotate(-2deg); }
+  50% { transform: translateX(-50%) translateY(7px) rotate(3deg); }
+}
+
+@keyframes sinkDrop {
+  0% { top: 20px; transform: translateX(-50%) rotate(0); }
+  45% { top: 180px; transform: translateX(-50%) rotate(10deg); }
+  100% { top: 318px; transform: translateX(-50%) rotate(25deg); }
+}
+
+.bubble {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  animation: bubble 3s linear infinite;
+}
+.b1 { left: 20%; bottom: 10%; }
+.b2 { left: 65%; bottom: 24%; animation-delay: .9s; }
+.b3 { left: 45%; bottom: 4%; animation-delay: 1.8s; }
+
+@keyframes bubble {
+  from { transform: translateY(0); opacity: 0; }
+  20% { opacity: .8; }
+  to { transform: translateY(-170px); opacity: 0; }
+}
+
+.primary-button {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-radius: 1rem;
+  color: white;
+  background: linear-gradient(135deg, var(--deep-blue), var(--blue));
+  font-weight: 900;
+  font-size: 1.08rem;
+  cursor: pointer;
+}
+
+.primary-button:disabled { opacity: .42; cursor: not-allowed; }
+
+.result-panel {
+  margin-top: .9rem;
+  min-height: 120px;
+  padding: .85rem;
+  border-radius: 1rem;
+  background: #f4f8fb;
+}
+
+.result-placeholder { color: var(--muted); text-align: center; }
+
+.result-title {
+  margin: 0 0 .35rem;
+  font-size: 1.28rem;
+  font-weight: 900;
+}
+
+.result-title.float { color: var(--green); }
+.result-title.sink { color: var(--orange); }
+
+.result-judge {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-weight: 900;
+}
+.result-judge.correct { color: var(--green); background: var(--green-pale); }
+.result-judge.wrong { color: var(--red); background: #ffeaea; }
+
+.record-card { margin-top: 1.2rem; }
+.record-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 590px;
+}
+
+th, td {
+  padding: .75rem .65rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+th { color: var(--deep-blue); background: var(--pale-blue); }
+.empty-row td { color: var(--muted); }
+
+.result-mark {
+  font-weight: 900;
+}
+.result-mark.correct { color: var(--green); }
+.result-mark.wrong { color: var(--red); }
+
+.completion-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  border-color: #f3cf55;
+  background: linear-gradient(135deg, #fffdf3, #fff5c7);
+}
+
+.completion-card.hidden { display: none; }
+.completion-icon { font-size: 3rem; }
+.completion-card h2 { margin-bottom: .2rem; }
+.completion-card p { margin: .2rem 0; }
+.thinking-question { font-weight: 800; color: #805e00; }
+
+footer {
+  padding: 0 1rem 2rem;
+  color: var(--muted);
+  text-align: center;
+  font-size: .88rem;
+}
+
+@media (max-width: 900px) {
+  .experiment-layout { grid-template-columns: 1fr; }
+  .tank-card { position: static; }
+}
+
+@media (max-width: 680px) {
+  .app-header { align-items: flex-start; flex-direction: column; }
+  .item-shelf { grid-template-columns: repeat(2, 1fr); }
+  .status-panel { grid-template-columns: 1fr 1fr; }
+  .progress-track { grid-column: 1 / -1; }
+  .prediction-buttons { grid-template-columns: 1fr; }
+  .tank-zone { height: 380px; }
+  @keyframes sinkDrop {
+    0% { top: 20px; transform: translateX(-50%) rotate(0); }
+    45% { top: 160px; transform: translateX(-50%) rotate(10deg); }
+    100% { top: 290px; transform: translateX(-50%) rotate(25deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* iPad・スマートフォンのタッチドラッグ */
+.item-card {
+  touch-action: none;
+}
+
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 10px 28px rgba(23, 50, 77, .28);
+  font-size: 2.8rem;
+  pointer-events: none;
+}
+
+.tank-zone.needs-prediction {
+  animation: tankNotice .35s ease 2;
+}
+
+@keyframes tankNotice {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: inset 0 0 0 8px #ffb703; }
+}
+
+.teacher-open{color:#744300;background:#fff6d8}.teacher-modal{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:1rem;background:rgba(10,35,55,.55);overflow-y:auto}.teacher-modal.hidden{display:none}.teacher-dialog{width:min(920px,100%);max-height:calc(100vh - 2rem);overflow-y:auto;background:#fff;border-radius:1.4rem;box-shadow:0 24px 70px rgba(0,0,0,.25)}.teacher-dialog-header{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}.teacher-dialog-header h2{margin-bottom:0}.icon-close{width:48px;height:48px;border:0;border-radius:50%;background:#eef4f8;color:var(--ink);font-size:1.8rem;cursor:pointer}.teacher-section{padding:1.2rem;border-bottom:1px solid var(--line)}.teacher-section:last-child{border-bottom:0}.teacher-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.8rem}.teacher-section-heading h3{margin:0;font-size:1.12rem}.teacher-section-heading p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}.teacher-small-actions{display:flex;gap:.4rem;flex-wrap:wrap}.teacher-item-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.teacher-item-choice{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:.6rem;min-height:76px;padding:.6rem .7rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfdff;cursor:pointer}.teacher-item-choice:has(input:checked){border-color:var(--blue);background:var(--pale-blue)}.teacher-item-choice input{width:22px;height:22px}.teacher-item-symbol{font-size:1.8rem}.teacher-item-copy{display:flex;min-width:0;flex-direction:column}.teacher-item-copy strong{font-size:.95rem}.teacher-item-copy small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teacher-answer-chip{padding:.18rem .45rem;border-radius:999px;font-size:.78rem;font-weight:900}.teacher-answer-chip.float{color:var(--green);background:var(--green-pale)}.teacher-answer-chip.sink{color:var(--orange);background:var(--orange-pale)}.teacher-count{margin:.7rem 0;font-weight:800;color:var(--deep-blue)}.teacher-apply{max-width:360px}
+@media(max-width:760px){.teacher-item-list{grid-template-columns:1fr}.teacher-section-heading{align-items:stretch;flex-direction:column}.teacher-apply{max-width:none}}
+
+/* ===== モード切替 ===== */
+.mode-nav {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+  padding: .65rem 1rem;
+  background: rgba(245,251,255,.96);
+  border-bottom: 1px solid var(--line);
+}
+
+.mode-tab {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 2px solid var(--line);
+  border-radius: .9rem;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 900;
+  cursor: pointer;
+}
+.mode-tab.active {
+  border-color: var(--blue);
+  background: var(--pale-blue);
+  color: var(--deep-blue);
+}
+.mode-section.hidden { display: none !important; }
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.game-header p { margin: .2rem 0 0; color: var(--muted); }
+.game-header-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.primary-inline {
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 0;
+  border-radius: .8rem;
+  background: linear-gradient(135deg, var(--deep-blue), var(--blue));
+  color: #fff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.classify-board {
+  display: grid;
+  grid-template-columns: minmax(220px,1fr) minmax(260px,.9fr) minmax(220px,1fr);
+  gap: 1rem;
+}
+.classify-zone, .classify-center { min-height: 520px; border-radius: 1.25rem; }
+.classify-zone { padding: 1rem; border: 4px dashed transparent; }
+.float-zone { background: var(--green-pale); border-color: #8fd0ad; }
+.sink-zone { background: var(--orange-pale); border-color: #f0b27d; }
+.classify-zone.drag-over { border-color: #ffd33d; }
+.zone-title { text-align: center; font-size: 1.35rem; font-weight: 900; margin-bottom: .7rem; }
+
+.classify-center {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.classify-pool, .drop-card-area { display: grid; gap: .55rem; }
+.small-note { color: var(--muted); font-size: .88rem; }
+
+.classify-card {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: .65rem;
+  min-height: 66px;
+  padding: .55rem .7rem;
+  border: 3px solid transparent;
+  border-radius: .9rem;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23,50,77,.09);
+  text-align: left;
+  cursor: grab;
+}
+.classify-card.selected { border-color: var(--blue); }
+.classify-card.correct { border-color: var(--green); }
+.classify-card.wrong { border-color: var(--red); }
+.classify-card-symbol { font-size: 2rem; text-align: center; }
+.classify-card-name { font-weight: 900; }
+.game-message { display: flex; gap: .8rem; margin-top: 1rem; padding: 1rem; }
+
+.reason-shell { max-width: 850px; margin: 0 auto; padding: 1.2rem; }
+.reason-quiz-panel { min-height: 380px; }
+.reason-progress { text-align: right; color: var(--muted); font-weight: 900; }
+.reason-item { text-align: center; }
+.reason-symbol { font-size: 4rem; }
+.reason-item h3 { margin: .2rem 0; font-size: 1.6rem; }
+.reason-item p { font-size: 1.15rem; font-weight: 800; }
+.reason-options { display: grid; gap: .7rem; margin-top: 1rem; }
+.reason-option {
+  min-height: 60px;
+  padding: .75rem 1rem;
+  border: 3px solid var(--line);
+  border-radius: .9rem;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.reason-option.correct, .reason-option.selected-correct {
+  border-color: var(--green); background: var(--green-pale);
+}
+.reason-option.wrong { border-color: var(--red); background: #ffeaea; }
+.reason-feedback { margin-top: 1rem; padding: 1rem; border-radius: .9rem; background: #f5f9fc; }
+.reason-summary { padding: 1rem; border-radius: .9rem; background: #fff8d8; text-align: center; }
+.reason-summary.hidden { display: none; }
+
+.teacher-item-choice {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+}
+.teacher-main-check {
+  display: grid;
+  grid-template-columns: auto auto minmax(0,1fr);
+  gap: .6rem;
+  align-items: center;
+  cursor: pointer;
+}
+.teacher-classify-check {
+  display: grid;
+  justify-items: center;
+  gap: .1rem;
+  padding: .3rem .5rem;
+  border-radius: .65rem;
+  background: #eef4f8;
+  font-size: .75rem;
+  font-weight: 900;
+}
+.teacher-classify-check input { width: 20px; height: 20px; }
+.teacher-subsettings {
+  margin-top: .8rem;
+  padding: .8rem;
+  border-radius: .8rem;
+  background: #f7fafc;
+}
+.teacher-subsettings h4, .teacher-subsettings p { margin: 0 0 .4rem; }
+.teacher-subsettings p { color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 900px) {
+  .classify-board { grid-template-columns: 1fr; }
+  .classify-zone, .classify-center { min-height: auto; }
+  .mode-nav { overflow-x: auto; justify-content: flex-start; }
+  .mode-tab { flex: 0 0 auto; }
+}
+
+/* ===== ふりがな ===== */
+ruby{ruby-position:over} rt{font-size:.52em;font-weight:700} .item-name ruby,.classify-card-name ruby,.teacher-item-copy ruby{line-height:1.7}
+
+
+.item-symbol,.classify-card-symbol,.teacher-item-symbol,.reason-symbol{font-variant-numeric:tabular-nums;}
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">理科・実験教材</p>
+      <h1>水に <span>うく？</span> <span>しずむ？</span></h1>
+      <p class="subtitle">よそうしてから、水そうに入れてたしかめよう。</p>
+    </div>
+    <div class="header-actions">
+      <button id="speakInstruction" class="soft-button" type="button" aria-label="説明を読み上げる">🔊 説明</button>
+      <button id="openTeacher" class="soft-button teacher-open" type="button">🧑‍🏫 先生モード</button>
+      <button id="resetAll" class="soft-button danger" type="button">↻ はじめから</button>
+    </div>
+  </header>
+
+  <nav class="mode-nav no-print" aria-label="学習モード">
+    <button class="mode-tab active" data-mode="experiment" type="button">🧪 実験</button>
+    <button class="mode-tab" data-mode="classify" type="button">🧩 分類ゲーム</button>
+    <button class="mode-tab" data-mode="reason" type="button">❓ 理由クイズ</button>
+    <button class="mode-tab" id="openTeacherFromNav" type="button">🧑‍🏫 先生モード</button>
+  </nav>
+
+
+  <main>
+    <section class="status-panel mode-section" data-mode-section="experiment" aria-label="進み具合">
+      <div class="status-item">
+        <span>じっけん</span>
+        <strong><span id="testedCount">0</span> / <span id="totalCount">10</span></strong>
+      </div>
+      <div class="status-item">
+        <span>よそう正解</span>
+        <strong><span id="correctCount">0</span> こ</strong>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="experiment-layout mode-section" data-mode-section="experiment">
+      <div class="left-column">
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="step-label">① ものを えらぶ</p>
+              <h2>じっけんする もの</h2>
+            </div>
+            <button id="shuffleItems" class="mini-button" type="button">ならべかえ</button>
+          </div>
+          <div id="itemShelf" class="item-shelf" aria-label="実験する物の一覧"></div>
+        </section>
+
+        <section class="card prediction-card">
+          <p class="step-label">② よそうする</p>
+          <h2 id="selectedName">ものを えらんでね</h2>
+          <p id="selectedHint" class="hint">上のカードを1つおしてください。</p>
+          <div class="prediction-buttons">
+            <button id="predictFloat" class="prediction float" type="button" disabled>
+              <span class="big-icon">⬆</span>
+              <span>うく と おもう</span>
+            </button>
+            <button id="predictSink" class="prediction sink" type="button" disabled>
+              <span class="big-icon">⬇</span>
+              <span>しずむ と おもう</span>
+            </button>
+          </div>
+          <div id="predictionMessage" class="prediction-message" aria-live="polite">
+            まず、じっけんする ものを えらびましょう。
+          </div>
+        </section>
+      </div>
+
+      <section class="card tank-card">
+        <p class="step-label">③ 水に 入れて たしかめる</p>
+        <h2>水そう</h2>
+        <p class="tank-help">よそうしたら、ものを水そうへドラッグするか、「水に入れる」をおしてください。</p>
+
+        <div id="tankDropZone" class="tank-zone" role="region" aria-label="実験用の水槽">
+          <div class="tank-rim"></div>
+          <div class="air-area">
+            <div id="fallingObject" class="experiment-object" aria-hidden="true"></div>
+          </div>
+          <div class="water-area">
+            <div class="water-surface"></div>
+            <div class="bubble b1"></div>
+            <div class="bubble b2"></div>
+            <div class="bubble b3"></div>
+            <div class="tank-bottom"></div>
+          </div>
+          <div class="drop-instruction">ここへ いれる</div>
+        </div>
+
+        <button id="dropButton" class="primary-button" type="button" disabled>💧 水に 入れる</button>
+
+        <div id="resultPanel" class="result-panel" aria-live="polite">
+          <p class="result-placeholder">じっけんの けっかが ここに でます。</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="card record-card mode-section" data-mode-section="experiment">
+      <div class="section-heading">
+        <div>
+          <p class="step-label">④ けっかを くらべる</p>
+          <h2>じっけん きろく</h2>
+        </div>
+        <button id="speakResults" class="mini-button" type="button">🔊 結果を読む</button>
+      </div>
+      <div class="record-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>もの</th>
+              <th>よそう</th>
+              <th>けっか</th>
+              <th>あっていた？</th>
+            </tr>
+          </thead>
+          <tbody id="recordBody">
+            <tr class="empty-row">
+              <td colspan="4">まだ じっけんしていません。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="completionCard" class="completion-card mode-section" data-mode-section="experiment" hidden" aria-live="polite">
+      <div class="completion-icon">🎉</div>
+      <div>
+        <h2>ぜんぶ じっけんできました！</h2>
+        <p id="completionText"></p>
+        <p class="thinking-question">「おもい・かるい」だけでなく、何でできているか、形や中に空気があるかにも注目してみよう。</p>
+      </div>
+    </section>
+  
+
+    <section id="classifyMode" class="mode-section hidden" data-mode-section="classify">
+      <div class="game-header card">
+        <div>
+          <p class="step-label">分類ゲーム</p>
+          <h2>うく？ しずむ？ に分けよう</h2>
+          <p>カードを「うく」「しずむ」に分けて、最後に答え合わせをします。</p>
+        </div>
+        <div class="game-header-actions">
+          <button id="resetClassify" class="mini-button" type="button">↻ やりなおす</button>
+          <button id="checkClassify" class="primary-inline" type="button">✓ 答え合わせ</button>
+        </div>
+      </div>
+
+      <div class="classify-board">
+        <div class="classify-zone float-zone" data-drop-result="float">
+          <div class="zone-title">⬆ うく</div>
+          <div id="floatDropArea" class="drop-card-area"></div>
+        </div>
+
+        <div class="classify-center card">
+          <h3>分けるカード</h3>
+          <p class="small-note">ドラッグするか、カードを押してから行き先を押します。</p>
+          <div id="classifyPool" class="classify-pool"></div>
+        </div>
+
+        <div class="classify-zone sink-zone" data-drop-result="sink">
+          <div class="zone-title">⬇ しずむ</div>
+          <div id="sinkDropArea" class="drop-card-area"></div>
+        </div>
+      </div>
+
+      <div id="classifyMessage" class="game-message card" aria-live="polite">
+        先生モードで選ばれたものを分類します。
+      </div>
+    </section>
+
+    <section id="reasonMode" class="mode-section hidden" data-mode-section="reason">
+      <div class="reason-shell card">
+        <div class="game-header">
+          <div>
+            <p class="step-label">理由クイズ</p>
+            <h2>なぜ うく？ なぜ しずむ？</h2>
+            <p>結果だけでなく、その理由も考えます。</p>
+          </div>
+          <div class="game-header-actions">
+            <button id="startReasonQuiz" class="primary-inline" type="button">▶ はじめる</button>
+          </div>
+        </div>
+
+        <div id="reasonQuizPanel" class="reason-quiz-panel">
+          <p class="result-placeholder">「はじめる」を押してください。</p>
+        </div>
+        <div id="reasonQuizSummary" class="reason-summary hidden"></div>
+      </div>
+    </section>
+
+    <section id="teacherModal" class="teacher-modal hidden" aria-hidden="true">
+      <div class="teacher-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
+        <div class="teacher-dialog-header">
+          <div><p class="step-label">授業の設定</p><h2 id="teacherTitle">先生モード</h2></div>
+          <button id="closeTeacher" class="icon-close" type="button" aria-label="先生モードを閉じる">×</button>
+        </div>
+        <div class="teacher-section">
+          <div class="teacher-section-heading">
+            <div><h3>実験するものを選ぶ</h3><p>チェックしたものを実験・理由クイズで使います。分類ゲームだけ対象をさらに絞れます。</p></div>
+            <div class="teacher-small-actions"><button id="selectAllItems" class="mini-button" type="button">すべて選ぶ</button><button id="clearAllItems" class="mini-button" type="button">すべて外す</button></div>
+          </div>
+          <div id="teacherItemList" class="teacher-item-list"></div>
+          <p id="teacherSelectionCount" class="teacher-count"></p>
+
+          <div class="teacher-subsettings">
+            <h4>分類ゲームの対象</h4>
+            <p>実験などで使う物の中から、分類ゲームに使う物だけを選べます。</p>
+            <div class="teacher-small-actions">
+              <button id="classifyUseAll" class="mini-button" type="button">実験対象を全部使う</button>
+              <button id="classifyClearAll" class="mini-button" type="button">分類だけ全部外す</button>
+            </div>
+          </div>
+
+          <button id="applyTeacherItems" class="primary-button teacher-apply" type="button">この内容で実験する</button>
+        </div>
+      </div>
+    </section>
+
+</main>
+
+  <footer>
+    <p>※ 実物は材質・形・中の空気などによって結果が変わることがあります。先生と安全に実験しましょう。</p>
+  </footer>
+
+  <script>
+const items = [
+  { id:"cork", name:"コルクせん", reading:"こるくせん", symbol:"🟤", result:"float", hint:"コルクせんです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"foam", name:"発泡スチロール", reading:"はっぽうすちろーる", symbol:"⬜", result:"float", hint:"発泡スチロールです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"pingpong", name:"ピンポン玉", reading:"ぴんぽんだま", symbol:"⚪", result:"float", hint:"ピンポン玉です。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"empty_bottle", name:"空のペットボトル", reading:"からのぺっとぼとる", symbol:"🧴", result:"float", hint:"空のペットボトルです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"bottle_cap", name:"ペットボトルのふた", reading:"ぺっとぼとるのふた", symbol:"🔵", result:"float", hint:"ペットボトルのふたです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"straw", name:"ストロー", reading:"すとろー", symbol:"🥤", result:"float", hint:"ストローです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"plastic_spoon", name:"プラスチックスプーン", reading:"ぷらすちっくすぷーん", symbol:"🥄", result:"float", hint:"プラスチックスプーンです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"plastic_fork", name:"プラスチックフォーク", reading:"ぷらすちっくふぉーく", symbol:"🍴", result:"float", hint:"プラスチックフォークです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"plastic_cup", name:"プラスチックコップ", reading:"ぷらすちっくこっぷ", symbol:"🥛", result:"float", hint:"プラスチックコップです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"dry_sponge", name:"かわいたスポンジ", reading:"かわいたすぽんじ", symbol:"🧽", result:"float", hint:"かわいたスポンジです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"wood_block", name:"木のつみき", reading:"きのつみき", symbol:"🧱", result:"float", hint:"木のつみきです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"pencil", name:"えんぴつ", reading:"えんぴつ", symbol:"✏️", result:"float", hint:"えんぴつです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"chopstick", name:"わりばし", reading:"わりばし", symbol:"🥢", result:"float", hint:"わりばしです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"ice_stick", name:"アイスのぼう", reading:"あいすのぼう", symbol:"🍦", result:"float", hint:"アイスのぼうです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"toothpick", name:"つまようじ", reading:"つまようじ", symbol:"🦷", result:"float", hint:"つまようじです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"bamboo_skewer", name:"竹ぐし", reading:"たけぐし", symbol:"🎋", result:"float", hint:"竹ぐしです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"twig", name:"かわいた小枝", reading:"かわいたこえだ", symbol:"🌿", result:"float", hint:"かわいた小枝です。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"wood_clothespin", name:"木のせんたくばさみ", reading:"きのせんたくばさみ", symbol:"👕", result:"float", hint:"木のせんたくばさみです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"rubber_duck", name:"中が空のアヒルのおもちゃ", reading:"なかがからのあひるのおもちゃ", symbol:"🐤", result:"float", hint:"中が空のアヒルのおもちゃです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"beach_ball", name:"ビーチボール", reading:"びーちぼーる", symbol:"🏖️", result:"float", hint:"ビーチボールです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"foam_ball", name:"スポンジボール", reading:"すぽんじぼーる", symbol:"🟡", result:"float", hint:"スポンジボールです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"pool_noodle", name:"プールスティックのかけら", reading:"ぷーるすてぃっくのかけら", symbol:"🏊", result:"float", hint:"プールスティックのかけらです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"candle", name:"ろうそく", reading:"ろうそく", symbol:"🕯️", result:"float", hint:"ろうそくです。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"sealed_container", name:"ふたをした空の食品容器", reading:"ふたをしたからのしょくひんようき", symbol:"🍱", result:"float", hint:"ふたをした空の食品容器です。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"empty_shampoo", name:"ふたをした空のシャンプー容器", reading:"ふたをしたからのしゃんぷーようき", symbol:"🧼", result:"float", hint:"ふたをした空のシャンプー容器です。実験では名前に書かれた状態・材質を確かめます。", reason:"中の空気や材質・形のはたらきで、全体として水より密度が小さくなるため、うきます。" },
+  { id:"stone", name:"石", reading:"いし", symbol:"🪨", result:"sink", hint:"石です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"marble", name:"ビー玉", reading:"びーだま", symbol:"🔮", result:"sink", hint:"ビー玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin1", name:"1円玉", reading:"いちえんだま", symbol:"①", result:"sink", hint:"1円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin5", name:"5円玉", reading:"ごえんだま", symbol:"⑤", result:"sink", hint:"5円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin10", name:"10円玉", reading:"じゅうえんだま", symbol:"⑩", result:"sink", hint:"10円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin50", name:"50円玉", reading:"ごじゅうえんだま", symbol:"50", result:"sink", hint:"50円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin100", name:"100円玉", reading:"ひゃくえんだま", symbol:"100", result:"sink", hint:"100円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"coin500", name:"500円玉", reading:"ごひゃくえんだま", symbol:"500", result:"sink", hint:"500円玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"paperclip", name:"クリップ", reading:"くりっぷ", symbol:"📎", result:"sink", hint:"金ぞく製のクリップを水中に入れます。", reason:"金ぞくは水より密度が大きいため、水中ではしずみます。水面にそっと置くと表面張力で一時的に浮くことがあります。" },
+  { id:"nail", name:"くぎ", reading:"くぎ", symbol:"📌", result:"sink", hint:"くぎです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"screw", name:"ねじ", reading:"ねじ", symbol:"🔩", result:"sink", hint:"ねじです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"nut", name:"ナット", reading:"なっと", symbol:"⬡", result:"sink", hint:"ナットです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"washer", name:"ワッシャー", reading:"わっしゃー", symbol:"⭕", result:"sink", hint:"ワッシャーです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"metal_spoon", name:"金ぞくのスプーン", reading:"きんぞくのすぷーん", symbol:"🥣", result:"sink", hint:"金ぞくのスプーンです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"metal_key", name:"かぎ", reading:"かぎ", symbol:"🔑", result:"sink", hint:"かぎです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"magnet", name:"磁石", reading:"じしゃく", symbol:"🧲", result:"sink", hint:"磁石です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"battery", name:"乾電池", reading:"かんでんち", symbol:"🔋", result:"sink", hint:"乾電池は実物を水につけず、授業では同程度の重さの安全な代用品を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"eraser", name:"けしゴム", reading:"けしごむ", symbol:"▰", result:"sink", hint:"一般的なPVC系のけしゴムです。材質によって結果が変わることがあります。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"glass_piece", name:"ガラスのおはじき", reading:"がらすのおはじき", symbol:"🌸", result:"sink", hint:"ガラスのおはじきです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"tile", name:"タイル", reading:"たいる", symbol:"◼️", result:"sink", hint:"タイルです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"clay", name:"油ねんどの玉", reading:"あぶらねんどのたま", symbol:"🟫", result:"sink", hint:"油ねんどの玉です。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"dice", name:"さいころ", reading:"さいころ", symbol:"🎲", result:"sink", hint:"さいころです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"scissors", name:"はさみ", reading:"はさみ", symbol:"✂️", result:"sink", hint:"はさみです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"chalk", name:"チョーク", reading:"ちょーく", symbol:"🖍️", result:"sink", hint:"チョークです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+  { id:"ceramic_spoon", name:"陶器のれんげ", reading:"とうきのれんげ", symbol:"🍜", result:"sink", hint:"陶器のれんげです。実験では安全に扱える物を使います。", reason:"この状態では全体として水より密度が大きいため、しずみます。" },
+];
+function rubyName(item) {
+  if (!item || !item.reading || item.reading === item.name) return item ? item.name : "";
+  return `<ruby>${item.name}<rt>${item.reading}</rt></ruby>`;
+}
+
+let activeItemIds = items.map(item => item.id);
+let classifyItemIds = [...activeItemIds];
+let order = [...items];
+let selectedId = null;
+let prediction = null;
+let records = [];
+let isAnimating = false;
+let touchDrag = null;
+
+const itemShelf = document.getElementById("itemShelf");
+const selectedName = document.getElementById("selectedName");
+const selectedHint = document.getElementById("selectedHint");
+const predictFloat = document.getElementById("predictFloat");
+const predictSink = document.getElementById("predictSink");
+const predictionMessage = document.getElementById("predictionMessage");
+const dropButton = document.getElementById("dropButton");
+const tankDropZone = document.getElementById("tankDropZone");
+const fallingObject = document.getElementById("fallingObject");
+const resultPanel = document.getElementById("resultPanel");
+const recordBody = document.getElementById("recordBody");
+const testedCount = document.getElementById("testedCount");
+const correctCount = document.getElementById("correctCount");
+const totalCount = document.getElementById("totalCount");
+const progressBar = document.getElementById("progressBar");
+const completionCard = document.getElementById("completionCard");
+const completionText = document.getElementById("completionText");
+
+totalCount.textContent = activeItemIds.length;
+
+function getSelectedItem() {
+  return items.find(item => item.id === selectedId);
+}
+
+function renderItems() {
+  itemShelf.innerHTML = "";
+  order.filter(item => activeItemIds.includes(item.id)).forEach(item => {
+    const tested = records.some(record => record.id === item.id);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "item-card";
+    button.dataset.id = item.id;
+    button.draggable = !tested;
+    button.setAttribute("aria-label", `${item.name}${tested ? "、実験ずみ" : ""}`);
+    if (selectedId === item.id) button.classList.add("selected");
+    if (tested) button.classList.add("tested");
+
+    button.innerHTML = `
+      <span class="item-symbol" aria-hidden="true">${item.symbol}</span>
+      <span class="item-name">${rubyName(item)}</span>
+    `;
+
+    button.addEventListener("click", () => selectItem(item.id));
+
+    button.addEventListener("dragstart", event => {
+      if (tested) {
+        event.preventDefault();
+        return;
+      }
+      selectItem(item.id);
+      event.dataTransfer.setData("text/plain", item.id);
+      event.dataTransfer.effectAllowed = "move";
+    });
+
+    button.addEventListener("pointerdown", event => {
+      if (tested || event.pointerType === "mouse") return;
+      startTouchDrag(event, item, button);
+    });
+
+    itemShelf.appendChild(button);
+  });
+}
+
+
+function startTouchDrag(event, item, sourceButton) {
+  if (isAnimating) return;
+
+  if (selectedId !== item.id) {
+    selectItem(item.id);
+  }
+  event.preventDefault();
+
+  const ghost = document.createElement("div");
+  ghost.className = "touch-drag-ghost";
+  ghost.textContent = item.symbol;
+  document.body.appendChild(ghost);
+
+  touchDrag = {
+    pointerId: event.pointerId,
+    itemId: item.id,
+    ghost,
+    sourceButton
+  };
+
+  sourceButton.setPointerCapture(event.pointerId);
+  moveTouchGhost(event.clientX, event.clientY);
+
+  sourceButton.addEventListener("pointermove", onTouchDragMove);
+  sourceButton.addEventListener("pointerup", onTouchDragEnd, { once: true });
+  sourceButton.addEventListener("pointercancel", onTouchDragCancel, { once: true });
+}
+
+function moveTouchGhost(x, y) {
+  if (!touchDrag) return;
+
+  touchDrag.ghost.style.left = `${x}px`;
+  touchDrag.ghost.style.top = `${y}px`;
+
+  const tankRect = tankDropZone.getBoundingClientRect();
+  const overTank =
+    x >= tankRect.left &&
+    x <= tankRect.right &&
+    y >= tankRect.top &&
+    y <= tankRect.bottom;
+
+  tankDropZone.classList.toggle("drag-over", overTank);
+}
+
+function onTouchDragMove(event) {
+  if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
+  event.preventDefault();
+  moveTouchGhost(event.clientX, event.clientY);
+}
+
+function finishTouchDrag(event, cancelled = false) {
+  if (!touchDrag || event.pointerId !== touchDrag.pointerId) return;
+
+  const { ghost, sourceButton } = touchDrag;
+  const tankRect = tankDropZone.getBoundingClientRect();
+  const droppedInTank =
+    !cancelled &&
+    event.clientX >= tankRect.left &&
+    event.clientX <= tankRect.right &&
+    event.clientY >= tankRect.top &&
+    event.clientY <= tankRect.bottom;
+
+  tankDropZone.classList.remove("drag-over");
+  ghost.remove();
+  sourceButton.removeEventListener("pointermove", onTouchDragMove);
+
+  try {
+    sourceButton.releasePointerCapture(event.pointerId);
+  } catch (_) {}
+
+  touchDrag = null;
+
+  if (!droppedInTank) return;
+
+  if (!prediction) {
+    predictionMessage.textContent = "先に「うく」か「しずむ」かを、よそうしてね。";
+    tankDropZone.classList.add("needs-prediction");
+    window.setTimeout(() => tankDropZone.classList.remove("needs-prediction"), 700);
+    return;
+  }
+
+  runExperiment();
+}
+
+function onTouchDragEnd(event) {
+  finishTouchDrag(event, false);
+}
+
+function onTouchDragCancel(event) {
+  finishTouchDrag(event, true);
+}
+
+function selectItem(id) {
+  if (isAnimating) return;
+  if (records.some(record => record.id === id)) {
+    const old = records.find(record => record.id === id);
+    showPastResult(old);
+    selectedId = id;
+    prediction = old.prediction;
+    updateSelectionUI(true);
+    return;
+  }
+
+  selectedId = id;
+  prediction = null;
+  resetTankObject();
+  resultPanel.innerHTML = `<p class="result-placeholder">「うく」か「しずむ」か、よそうしてね。</p>`;
+  updateSelectionUI(false);
+}
+
+function updateSelectionUI(isTested = false) {
+  const item = getSelectedItem();
+  renderItems();
+
+  if (!item) {
+    selectedName.textContent = "ものを えらんでね";
+    selectedHint.textContent = "上のカードを1つおしてください。";
+    predictFloat.disabled = true;
+    predictSink.disabled = true;
+    dropButton.disabled = true;
+    return;
+  }
+
+  selectedName.innerHTML = rubyName(item);
+  selectedHint.textContent = item.hint;
+  predictFloat.disabled = isTested;
+  predictSink.disabled = isTested;
+
+  predictFloat.classList.toggle("active", prediction === "float");
+  predictSink.classList.toggle("active", prediction === "sink");
+
+  if (isTested) {
+    predictionMessage.textContent = "このものは、もう実験しました。";
+    dropButton.disabled = true;
+  } else if (!prediction) {
+    predictionMessage.textContent = `${item.name}は、水にうくかな？ しずむかな？`;
+    dropButton.disabled = true;
+  } else {
+    predictionMessage.textContent = `よそう：${prediction === "float" ? "うく" : "しずむ"}。水に入れて、たしかめよう。`;
+    dropButton.disabled = false;
+  }
+}
+
+function choosePrediction(value) {
+  if (!selectedId || isAnimating) return;
+  if (records.some(record => record.id === selectedId)) return;
+  prediction = value;
+  updateSelectionUI(false);
+}
+
+predictFloat.addEventListener("click", () => choosePrediction("float"));
+predictSink.addEventListener("click", () => choosePrediction("sink"));
+
+function resetTankObject() {
+  fallingObject.className = "experiment-object";
+  fallingObject.textContent = "";
+}
+
+function runExperiment() {
+  const item = getSelectedItem();
+  if (!item || !prediction || isAnimating) return;
+  if (records.some(record => record.id === item.id)) return;
+
+  isAnimating = true;
+  dropButton.disabled = true;
+  predictFloat.disabled = true;
+  predictSink.disabled = true;
+
+  resetTankObject();
+  fallingObject.textContent = item.symbol;
+  fallingObject.classList.add("ready");
+  void fallingObject.offsetWidth;
+  fallingObject.classList.add(item.result === "float" ? "float-result" : "sink-result");
+
+  const correct = prediction === item.result;
+  window.setTimeout(() => {
+    const record = { ...item, prediction, correct };
+    records.push(record);
+    showResult(record);
+    renderRecords();
+    updateProgress();
+    renderItems();
+    isAnimating = false;
+    updateSelectionUI(true);
+  }, 1750);
+}
+
+dropButton.addEventListener("click", runExperiment);
+
+tankDropZone.addEventListener("dragover", event => {
+  event.preventDefault();
+  tankDropZone.classList.add("drag-over");
+});
+tankDropZone.addEventListener("dragleave", () => tankDropZone.classList.remove("drag-over"));
+tankDropZone.addEventListener("drop", event => {
+  event.preventDefault();
+  tankDropZone.classList.remove("drag-over");
+  const id = event.dataTransfer.getData("text/plain");
+  if (id && id !== selectedId) selectItem(id);
+  if (!prediction) {
+    predictionMessage.textContent = "先に「うく」か「しずむ」かを、よそうしてね。";
+    return;
+  }
+  runExperiment();
+});
+
+function showResult(record) {
+  const resultWord = record.result === "float" ? "うきました" : "しずみました";
+  const resultClass = record.result === "float" ? "float" : "sink";
+  resultPanel.innerHTML = `
+    <p class="result-title ${resultClass}">${record.symbol} ${record.name}は ${resultWord}！</p>
+    <p><span class="result-judge ${record.correct ? "correct" : "wrong"}">${record.correct ? "〇 よそうどおり" : "△ よそうとちがった"}</span></p>
+    <p>${record.reason}</p>
+  `;
+  speak(`${record.name}は、${resultWord}。${record.correct ? "予想どおりです。" : "予想とちがいました。"}${record.reason}`);
+}
+
+function showPastResult(record) {
+  resetTankObject();
+  fallingObject.textContent = record.symbol;
+  fallingObject.classList.add("ready", record.result === "float" ? "float-result" : "sink-result");
+  showResultWithoutSpeech(record);
+}
+
+function showResultWithoutSpeech(record) {
+  const resultWord = record.result === "float" ? "うきました" : "しずみました";
+  const resultClass = record.result === "float" ? "float" : "sink";
+  resultPanel.innerHTML = `
+    <p class="result-title ${resultClass}">${record.symbol} ${record.name}は ${resultWord}！</p>
+    <p><span class="result-judge ${record.correct ? "correct" : "wrong"}">${record.correct ? "〇 よそうどおり" : "△ よそうとちがった"}</span></p>
+    <p>${record.reason}</p>
+  `;
+}
+
+function renderRecords() {
+  if (!records.length) {
+    recordBody.innerHTML = `<tr class="empty-row"><td colspan="4">まだ じっけんしていません。</td></tr>`;
+    return;
+  }
+
+  recordBody.innerHTML = records.map(record => `
+    <tr>
+      <td>${record.symbol} ${record.name}</td>
+      <td>${record.prediction === "float" ? "うく" : "しずむ"}</td>
+      <td>${record.result === "float" ? "ういた" : "しずんだ"}</td>
+      <td class="result-mark ${record.correct ? "correct" : "wrong"}">${record.correct ? "〇" : "△"}</td>
+    </tr>
+  `).join("");
+}
+
+function updateProgress() {
+  const correct = records.filter(record => record.correct).length;
+  testedCount.textContent = records.length;
+  correctCount.textContent = correct;
+  const activeCount = Math.max(activeItemIds.length, 1);
+  progressBar.style.width = `${(records.length / activeCount) * 100}%`;
+
+  if (records.length === activeItemIds.length) {
+    completionText.textContent = `よそうは ${correct}こ あっていました。まちがっても大丈夫。よそうと結果をくらべることが、実験では大切です。`;
+    completionCard.classList.remove("hidden");
+  } else {
+    completionCard.classList.add("hidden");
+  }
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ja-JP";
+  utterance.rate = 0.9;
+  window.speechSynthesis.speak(utterance);
+}
+
+document.getElementById("speakInstruction").addEventListener("click", () => {
+  speak("水に浮くか、沈むかを実験します。まず、実験するものを選びます。次に、浮くか沈むかを予想します。予想したら、水に入れるボタンを押して、結果を確かめましょう。");
+});
+
+document.getElementById("speakResults").addEventListener("click", () => {
+  if (!records.length) {
+    speak("まだ実験していません。");
+    return;
+  }
+  const text = records.map(record =>
+    `${record.name}は、${record.result === "float" ? "浮きました" : "沈みました"}。`
+  ).join("");
+  speak(text);
+});
+
+document.getElementById("shuffleItems").addEventListener("click", () => {
+  order = [...order].sort(() => Math.random() - 0.5);
+  renderItems();
+});
+
+document.getElementById("resetAll").addEventListener("click", () => {
+  if (!confirm("じっけんの きろくを ぜんぶ けしますか？")) return;
+  selectedId = null;
+  prediction = null;
+  records = [];
+  isAnimating = false;
+  order = items.filter(item => activeItemIds.includes(item.id));
+  resetTankObject();
+  resultPanel.innerHTML = `<p class="result-placeholder">じっけんの けっかが ここに でます。</p>`;
+  predictionMessage.textContent = "まず、じっけんする ものを えらびましょう。";
+  renderRecords();
+  updateProgress();
+  updateSelectionUI();
+});
+
+
+const teacherModal = document.getElementById("teacherModal");
+const teacherItemList = document.getElementById("teacherItemList");
+const teacherSelectionCount = document.getElementById("teacherSelectionCount");
+let teacherDraftIds = new Set(activeItemIds);
+let teacherClassifyIds = new Set(classifyItemIds);
+
+function openTeacherMode() {
+  teacherDraftIds = new Set(activeItemIds);
+  teacherClassifyIds = new Set(classifyItemIds);
+  renderTeacherItemList();
+  teacherModal.classList.remove("hidden");
+  teacherModal.setAttribute("aria-hidden", "false");
+}
+function closeTeacherMode() {
+  teacherModal.classList.add("hidden");
+  teacherModal.setAttribute("aria-hidden", "true");
+}
+function renderTeacherItemList() {
+  teacherItemList.innerHTML = items.map(item => `
+    <div class="teacher-item-choice">
+      <label class="teacher-main-check">
+        <input class="teacher-use-check" type="checkbox" value="${item.id}" ${teacherDraftIds.has(item.id) ? "checked" : ""}>
+        <span class="teacher-item-symbol" aria-hidden="true">${item.symbol}</span>
+        <span class="teacher-item-copy">
+          <strong>${rubyName(item)}</strong>
+          <small>${item.hint}</small>
+        </span>
+      </label>
+
+      <label class="teacher-classify-check">
+        <input class="teacher-classify-input" type="checkbox" value="${item.id}"
+          ${teacherClassifyIds.has(item.id) && teacherDraftIds.has(item.id) ? "checked" : ""}
+          ${teacherDraftIds.has(item.id) ? "" : "disabled"}>
+        <span>分類</span>
+      </label>
+
+      <span class="teacher-answer-chip ${item.result === "float" ? "float" : "sink"}">
+        ${item.result === "float" ? "うく" : "しずむ"}
+      </span>
+    </div>
+  `).join("");
+
+  teacherItemList.querySelectorAll(".teacher-use-check").forEach(input => {
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        teacherDraftIds.add(input.value);
+      } else {
+        teacherDraftIds.delete(input.value);
+        teacherClassifyIds.delete(input.value);
+      }
+      renderTeacherItemList();
+    });
+  });
+
+  teacherItemList.querySelectorAll(".teacher-classify-input").forEach(input => {
+    input.addEventListener("change", () => {
+      if (input.checked) teacherClassifyIds.add(input.value);
+      else teacherClassifyIds.delete(input.value);
+      updateTeacherSelectionCount();
+    });
+  });
+
+  updateTeacherSelectionCount();
+}
+function updateTeacherSelectionCount() { teacherSelectionCount.textContent = `実験など：${teacherDraftIds.size}こ ／ 分類ゲーム：${teacherClassifyIds.size}こ`; }
+function applyTeacherSelection() {
+  if (teacherDraftIds.size === 0) { alert("実験するものを1つ以上選んでください。"); return; }
+  activeItemIds = items.filter(item => teacherDraftIds.has(item.id)).map(item => item.id);
+  classifyItemIds = items.filter(item => teacherClassifyIds.has(item.id) && teacherDraftIds.has(item.id)).map(item => item.id);
+  order = items.filter(item => activeItemIds.includes(item.id));
+  selectedId = null; prediction = null; records = []; isAnimating = false;
+  resetTankObject();
+  resultPanel.innerHTML = `<p class="result-placeholder">じっけんの けっかが ここに でます。</p>`;
+  predictionMessage.textContent = "まず、じっけんする ものを えらびましょう。";
+  totalCount.textContent = activeItemIds.length;
+  renderRecords(); updateProgress(); updateSelectionUI(); closeTeacherMode();
+}
+
+document.getElementById("openTeacher").addEventListener("click", openTeacherMode);
+document.getElementById("closeTeacher").addEventListener("click", closeTeacherMode);
+teacherModal.addEventListener("click", e => { if (e.target === teacherModal) closeTeacherMode(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !teacherModal.classList.contains("hidden")) closeTeacherMode(); });
+document.getElementById("selectAllItems").addEventListener("click", () => { teacherDraftIds = new Set(items.map(i => i.id)); renderTeacherItemList(); });
+document.getElementById("clearAllItems").addEventListener("click", () => { teacherDraftIds = new Set(); renderTeacherItemList(); });
+document.getElementById("applyTeacherItems").addEventListener("click", applyTeacherSelection);
+
+
+const classifyUseAllButton = document.getElementById("classifyUseAll");
+const classifyClearAllButton = document.getElementById("classifyClearAll");
+
+if (classifyUseAllButton) {
+  classifyUseAllButton.addEventListener("click", () => {
+    teacherClassifyIds = new Set(teacherDraftIds);
+    renderTeacherItemList();
+  });
+}
+if (classifyClearAllButton) {
+  classifyClearAllButton.addEventListener("click", () => {
+    teacherClassifyIds = new Set();
+    renderTeacherItemList();
+  });
+}
+
+// ===== モード切替 =====
+const modeTabs = document.querySelectorAll(".mode-tab[data-mode]");
+const modeSections = document.querySelectorAll(".mode-section[data-mode-section]");
+
+function switchMode(mode) {
+  modeTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.mode === mode));
+  modeSections.forEach(section => section.classList.toggle("hidden", section.dataset.modeSection !== mode));
+  if (mode === "classify") setupClassifyGame();
+  if (mode === "reason") renderReasonReady();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+modeTabs.forEach(tab => tab.addEventListener("click", () => switchMode(tab.dataset.mode)));
+
+const openTeacherFromNav = document.getElementById("openTeacherFromNav");
+if (openTeacherFromNav) openTeacherFromNav.addEventListener("click", openTeacherMode);
+
+// ===== 分類ゲーム =====
+const classifyPool = document.getElementById("classifyPool");
+const floatDropArea = document.getElementById("floatDropArea");
+const sinkDropArea = document.getElementById("sinkDropArea");
+const classifyMessage = document.getElementById("classifyMessage");
+let classifyAssignments = {};
+let selectedClassifyCardId = null;
+
+function classifySourceItems() {
+  return items.filter(item => classifyItemIds.includes(item.id));
+}
+
+function setupClassifyGame() {
+  classifyAssignments = {};
+  selectedClassifyCardId = null;
+  renderClassifyGame();
+  const count = classifySourceItems().length;
+  classifyMessage.textContent = count
+    ? `${count}このカードを「うく」「しずむ」に分けましょう。`
+    : "先生モードで分類ゲームに使うものを選んでください。";
+}
+
+function createClassifyCard(item) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "classify-card";
+  button.draggable = true;
+  button.dataset.itemId = item.id;
+  button.innerHTML = `
+    <span class="classify-card-symbol">${item.symbol}</span>
+    <span class="classify-card-name">${rubyName(item)}</span>
+  `;
+
+  button.addEventListener("click", () => {
+    selectedClassifyCardId = item.id;
+    document.querySelectorAll(".classify-card").forEach(card =>
+      card.classList.toggle("selected", card.dataset.itemId === item.id)
+    );
+  });
+
+  button.addEventListener("dragstart", event => {
+    event.dataTransfer.setData("text/plain", item.id);
+    selectedClassifyCardId = item.id;
+  });
+
+  return button;
+}
+
+function renderClassifyGame() {
+  classifyPool.innerHTML = "";
+  floatDropArea.innerHTML = "";
+  sinkDropArea.innerHTML = "";
+
+  classifySourceItems().forEach(item => {
+    const card = createClassifyCard(item);
+    const assigned = classifyAssignments[item.id];
+    if (assigned === "float") floatDropArea.appendChild(card);
+    else if (assigned === "sink") sinkDropArea.appendChild(card);
+    else classifyPool.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".classify-zone").forEach(zone => {
+  zone.addEventListener("dragover", event => {
+    event.preventDefault();
+    zone.classList.add("drag-over");
+  });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+  zone.addEventListener("drop", event => {
+    event.preventDefault();
+    zone.classList.remove("drag-over");
+    const id = event.dataTransfer.getData("text/plain");
+    if (!id) return;
+    classifyAssignments[id] = zone.dataset.dropResult;
+    selectedClassifyCardId = null;
+    renderClassifyGame();
+  });
+
+  zone.addEventListener("click", event => {
+    if (!selectedClassifyCardId || event.target.closest(".classify-card")) return;
+    classifyAssignments[selectedClassifyCardId] = zone.dataset.dropResult;
+    selectedClassifyCardId = null;
+    renderClassifyGame();
+  });
+});
+
+if (classifyPool) {
+  classifyPool.addEventListener("dragover", event => event.preventDefault());
+  classifyPool.addEventListener("drop", event => {
+    event.preventDefault();
+    const id = event.dataTransfer.getData("text/plain");
+    if (!id) return;
+    delete classifyAssignments[id];
+    selectedClassifyCardId = null;
+    renderClassifyGame();
+  });
+}
+
+document.getElementById("resetClassify").addEventListener("click", setupClassifyGame);
+
+document.getElementById("checkClassify").addEventListener("click", () => {
+  const source = classifySourceItems();
+  if (!source.length) {
+    classifyMessage.textContent = "分類するものがありません。先生モードで選んでください。";
+    return;
+  }
+
+  const unassigned = source.filter(item => !classifyAssignments[item.id]);
+  if (unassigned.length) {
+    classifyMessage.textContent = `まだ ${unassigned.length}こ 分けていません。`;
+    return;
+  }
+
+  let correct = 0;
+  document.querySelectorAll(".classify-card").forEach(card => {
+    const item = items.find(x => x.id === card.dataset.itemId);
+    const ok = classifyAssignments[item.id] === item.result;
+    if (ok) correct += 1;
+    card.classList.toggle("correct", ok);
+    card.classList.toggle("wrong", !ok);
+  });
+
+  const wrong = source.filter(item => classifyAssignments[item.id] !== item.result);
+  classifyMessage.innerHTML = `
+    <strong>${correct} / ${source.length} せいかい！</strong>
+    <span>${wrong.length ? `まちがえたもの：${wrong.map(item => item.name).join("、")}` : "ぜんぶ正解です！"}</span>
+  `;
+});
+
+// ===== 理由クイズ =====
+const reasonQuizPanel = document.getElementById("reasonQuizPanel");
+const reasonQuizSummary = document.getElementById("reasonQuizSummary");
+let reasonQuestions = [];
+let reasonIndex = 0;
+let reasonCorrect = 0;
+let reasonWrongItems = [];
+
+function renderReasonReady() {
+  reasonQuizSummary.classList.add("hidden");
+  reasonQuizSummary.innerHTML = "";
+  reasonQuizPanel.innerHTML = `<p class="result-placeholder">「はじめる」を押してください。</p>`;
+}
+
+function buildReasonOptions(item) {
+  const correct = item.result === "float"
+    ? "水より全体として軽い・密度が小さいから"
+    : "水より密度が大きいから";
+
+  const wrongs = item.result === "float"
+    ? ["色が明るいから", "水がきらいだから"]
+    : ["形が小さいから", "水がつめたいから"];
+
+  return [
+    { text: correct, correct: true },
+    ...wrongs.map(text => ({ text, correct: false }))
+  ].sort(() => Math.random() - 0.5);
+}
+
+function startReasonQuiz() {
+  const source = items.filter(item => activeItemIds.includes(item.id));
+  if (!source.length) {
+    reasonQuizPanel.innerHTML = `<p class="result-placeholder">先生モードで実験するものを選んでください。</p>`;
+    return;
+  }
+
+  reasonQuestions = [...source].sort(() => Math.random() - 0.5).slice(0, Math.min(10, source.length));
+  reasonIndex = 0;
+  reasonCorrect = 0;
+  reasonWrongItems = [];
+  reasonQuizSummary.classList.add("hidden");
+  renderReasonQuestion();
+}
+
+function renderReasonQuestion() {
+  if (reasonIndex >= reasonQuestions.length) return finishReasonQuiz();
+
+  const item = reasonQuestions[reasonIndex];
+  const options = buildReasonOptions(item);
+
+  reasonQuizPanel.innerHTML = `
+    <div class="reason-progress">${reasonIndex + 1} / ${reasonQuestions.length}</div>
+    <div class="reason-item">
+      <div class="reason-symbol">${item.symbol}</div>
+      <h3>${rubyName(item)}</h3>
+      <p>${item.result === "float" ? "なぜ うくのでしょう？" : "なぜ しずむのでしょう？"}</p>
+    </div>
+    <div class="reason-options">
+      ${options.map((opt, idx) => `
+        <button class="reason-option" data-correct="${opt.correct}" type="button">${idx + 1}. ${opt.text}</button>
+      `).join("")}
+    </div>
+    <div id="reasonFeedback" class="reason-feedback"></div>
+  `;
+
+  reasonQuizPanel.querySelectorAll(".reason-option").forEach(button => {
+    button.addEventListener("click", () => answerReasonQuestion(button));
+  });
+}
+
+function answerReasonQuestion(button) {
+  const item = reasonQuestions[reasonIndex];
+  const isCorrect = button.dataset.correct === "true";
+
+  reasonQuizPanel.querySelectorAll(".reason-option").forEach(btn => {
+    btn.disabled = true;
+    if (btn.dataset.correct === "true") btn.classList.add("correct");
+  });
+
+  if (isCorrect) {
+    reasonCorrect += 1;
+    button.classList.add("selected-correct");
+  } else {
+    reasonWrongItems.push(item);
+    button.classList.add("wrong");
+  }
+
+  document.getElementById("reasonFeedback").innerHTML = `
+    <strong>${isCorrect ? "〇 せいかい！" : "△ ちがいます"}</strong>
+    <p>${item.reason}</p>
+    <button id="nextReasonQuestion" class="primary-inline" type="button">
+      ${reasonIndex + 1 >= reasonQuestions.length ? "結果を見る" : "次の問題"}
+    </button>
+  `;
+
+  document.getElementById("nextReasonQuestion").addEventListener("click", () => {
+    reasonIndex += 1;
+    renderReasonQuestion();
+  });
+}
+
+function finishReasonQuiz() {
+  reasonQuizPanel.innerHTML = "";
+  reasonQuizSummary.classList.remove("hidden");
+  reasonQuizSummary.innerHTML = `
+    <h3>${reasonCorrect} / ${reasonQuestions.length} せいかい</h3>
+    ${reasonWrongItems.length
+      ? `<p>もう一度たしかめたいもの：${reasonWrongItems.map(item => item.name).join("、")}</p>
+         <button id="retryWrongReasons" class="primary-inline" type="button">🔄 まちがえた問題だけ</button>`
+      : `<p>ぜんぶ正解です！</p>`}
+  `;
+
+  const retry = document.getElementById("retryWrongReasons");
+  if (retry) {
+    retry.addEventListener("click", () => {
+      reasonQuestions = [...reasonWrongItems];
+      reasonIndex = 0;
+      reasonCorrect = 0;
+      reasonWrongItems = [];
+      reasonQuizSummary.classList.add("hidden");
+      renderReasonQuestion();
+    });
+  }
+}
+
+document.getElementById("startReasonQuiz").addEventListener("click", startReasonQuiz);
+
+
+renderItems();
+renderRecords();
+updateProgress();
+updateSelectionUI();
+
+</script>
+</body>
+</html>
